@@ -1,0 +1,97 @@
+.mainscreen {
+  height: calc(100vh - 64px);
+  padding-left: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(180deg, #F2F2F7 0%, #ffffff 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.card {
+  width: 860px;
+  padding: 28px 30px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 28px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.card-top h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #000000;
+}
+
+.card-top p {
+  font-size: 15px;
+  color: #8E8E93;
+}
+
+.main {
+  display: flex;
+  gap: 36px;
+  margin-top: 28px;
+}
+
+.text {
+  flex: 1;
+}
+
+.text h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: #000000;
+  font-weight: 600;
+}
+
+.text p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #3C3C43;
+}
+
+.preview {
+  flex: 1;
+  background: #F2F2F7;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.start-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.start-btn {
+  width: 180px;
+  height: 50px;
+  border-radius: 26px;
+  border: none;
+  font-size: 17px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #007AFF, #5AC8FA);
+  box-shadow: 0 10px 20px rgba(0, 122, 255, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(0, 122, 255, 0.35);
+}

@@ -1,0 +1,144 @@
+.my-sheets-screen {
+  min-height: calc(100vh - 64px);
+  padding-left: 100px;
+  padding-top: 40px;
+  padding-bottom: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #F2F2F7;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.my-sheets-box {
+  width: 90%;
+  max-width: 1100px;
+  background: white;
+  padding: 40px 48px;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.my-sheets-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 32px;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: #8E8E93;
+  text-align: center;
+  padding: 60px 0;
+}
+
+.sheet-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: flex-start;
+}
+
+.sheet-card {
+  width: 170px;
+  background: #F2F2F7;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sheet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.sheet-img-wrapper {
+  width: 136px;
+  height: 185px;
+  margin-bottom: 10px;
+  position: relative;
+  cursor: pointer;
+}
+
+.sheet-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #E5E5EA;
+}
+
+.sheet-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #000000;
+  margin-bottom: 10px;
+  text-align: center;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet-icons {
+  display: flex;
+  gap: 12px;
+}
+
+.sheet-icons button {
+  background: none;
+  border: none;
+  color: #8E8E93;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.sheet-icons button:hover {
+  color: #007AFF;
+  background: #EBF3FF;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0);
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.3s ease;
+}
+
+.play-icon {
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sheet-img-wrapper:hover .overlay {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.sheet-img-wrapper:hover .play-icon {
+  opacity: 1;
+}
+
+.loading {
+  height: calc(100vh - 64px);
+  padding-left: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  color: #8E8E93;
+}

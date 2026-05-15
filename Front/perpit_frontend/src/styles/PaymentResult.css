@@ -1,0 +1,130 @@
+.result-screen {
+  min-height: calc(100vh - 64px);
+  padding-left: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #F2F2F7;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.result-box {
+  width: 420px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.result-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.result-icon.success {
+  background-color: #EBF3FF;
+  color: #007AFF;
+}
+
+.result-icon.error {
+  background-color: #FFE5E5;
+  color: #FF3B30;
+}
+
+.result-icon.cancel {
+  background-color: #FFF3E0;
+  color: #FF9500;
+}
+
+.result-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  margin: 0;
+}
+
+.result-sub {
+  font-size: 15px;
+  color: #8E8E93;
+  margin: 0;
+}
+
+.result-balance {
+  background: #EBF3FF;
+  color: #007AFF;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.result-balance strong {
+  font-size: 18px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.result-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.result-btn {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.result-btn.primary {
+  background-color: #007AFF;
+  color: white;
+}
+
+.result-btn.primary:hover {
+  background-color: #0056CC;
+  transform: translateY(-1px);
+}
+
+.result-btn.secondary {
+  background-color: #F2F2F7;
+  color: #3C3C43;
+}
+
+.result-btn.secondary:hover {
+  background-color: #E5E5EA;
+}
+
+.result-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #EBF3FF;
+  border-top-color: #007AFF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

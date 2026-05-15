@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:3.27.76.139)",
+      "Bash(curl:*)",
+      "Bash(npm run:*)",
+      "Bash(npx vite:*)",
+      "Bash(node_modules/.bin/vite build:*)",
+      "Bash(node:*)",
+      "Bash(rm:*)",
+      "Bash(grep -E \"\\\\.d\\\\.ts$\")",
+      "Bash(npm install:*)",
+      "WebFetch(domain:www.perpit.kr)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}

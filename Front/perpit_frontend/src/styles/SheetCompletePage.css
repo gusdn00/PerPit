@@ -1,0 +1,190 @@
+.sheet-complete-screen {
+  min-height: calc(100vh - 64px);
+  padding-left: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #F2F2F7;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.sheet-complete-box {
+  background-color: white;
+  width: 860px;
+  padding: 40px 48px;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.complete-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 32px;
+}
+
+.sheet-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+}
+
+.sheet-images {
+  position: relative;
+  width: 180px;
+  height: 250px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sheet-img {
+  width: 180px;
+  height: 250px;
+  object-fit: cover;
+  position: absolute;
+  border: 1px solid #E5E5EA;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.sheet-img-back {
+  top: 8px;
+  left: 8px;
+  opacity: 0.4;
+  filter: blur(4px);
+}
+
+.sheet-img-middle {
+  top: 4px;
+  left: 4px;
+  opacity: 0.6;
+  filter: blur(3px);
+}
+
+.sheet-img-front {
+  top: 0;
+  left: 0;
+  opacity: 0.9;
+  filter: blur(1.5px);
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 180px;
+  height: 250px;
+  background-color: rgba(0, 0, 0, 0);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.3s ease;
+}
+
+.play-icon {
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sheet-images:hover .overlay {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.sheet-images:hover .play-icon {
+  opacity: 1;
+}
+
+.sheet-images:hover .sheet-img {
+  filter: blur(1px);
+}
+
+.sheet-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-text {
+  font-size: 15px;
+  color: #8E8E93;
+  line-height: 1.7;
+  margin: 0 0 8px 0;
+}
+
+.btn {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  background-color: #007AFF;
+  color: white;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  background-color: #0056CC;
+  transform: translateY(-1px);
+}
+
+.download-btn {
+  width: 100%;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.sub-btn {
+  flex: 1;
+  background-color: #EBF3FF;
+  color: #007AFF;
+  border: none;
+}
+
+.sub-btn:hover {
+  background-color: #D6E8FF;
+  transform: translateY(-1px);
+}
+
+.go-main-btn {
+  margin-top: 32px;
+  padding: 10px 32px;
+  border-radius: 12px;
+  border: 1.5px solid #E5E5EA;
+  background: white;
+  font-size: 14px;
+  color: #8E8E93;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.go-main-btn:hover {
+  background: #007AFF;
+  border-color: #007AFF;
+  color: white;
+}
+
+.loading {
+  height: calc(100vh - 64px);
+  padding-left: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  color: #8E8E93;
+}
