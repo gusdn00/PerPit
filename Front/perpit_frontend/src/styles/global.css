@@ -1,0 +1,104 @@
+/* PerPit global base — depends on tokens.css
+ * New UI classes are prefixed `pp-` so they never collide with the
+ * legacy global stylesheets still loaded by the old pages.
+ */
+
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-kr);
+  letter-spacing: var(--ls-kr);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  color: var(--c-text-strong);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-kr-tight);
+  letter-spacing: var(--ls-kr-display);
+}
+
+p { margin: 0; }
+
+button {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img { display: block; max-width: 100%; }
+
+/* Latin face for English headings, numerals and the wordmark.
+ * Noto Sans and Pretendard have near-identical x-heights, so no size
+ * compensation is needed when the two sit on the same line. */
+.pp-en {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+.pp-num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.pp-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.pp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

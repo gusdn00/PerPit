@@ -1,0 +1,68 @@
+.pp-profile { padding: var(--sp-6) 0 var(--sp-8); max-width: 560px; margin: 0 auto; }
+
+.pp-profile__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.pp-profile__avatar { width: 56px; height: 56px; font-size: var(--fs-body); cursor: default; }
+.pp-profile__avatar:hover { background: var(--c-border); }
+
+.pp-profile__name { font-size: var(--fs-h3); }
+.pp-profile__id { font-size: var(--fs-sm); color: var(--c-text-muted); }
+
+.pp-profile__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.pp-profile__stat { text-align: center; padding: var(--sp-5) var(--sp-4); }
+.pp-profile__stat-icon { font-size: 22px; color: var(--c-accent); }
+.pp-profile__stat-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: var(--fw-bold);
+  color: var(--c-text-strong);
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.pp-profile__stat-label { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
+.pp-profile__details { padding: 0 var(--sp-4); }
+
+.pp-profile__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+}
+.pp-profile__row + .pp-profile__row { border-top: var(--bw-hairline) solid var(--c-border); }
+
+.pp-profile__key { font-size: var(--fs-sm); color: var(--c-text-muted); width: 72px; flex: none; }
+.pp-profile__val {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pp-profile__empty {
+  padding: var(--sp-8) 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+@media (max-width: 768px) {
+  .pp-profile { padding: var(--sp-5) 0 calc(var(--sp-6) + var(--tabbar-h)); }
+  .pp-profile__head { margin-bottom: var(--sp-5); }
+  .pp-profile__avatar { width: 48px; height: 48px; }
+  .pp-profile__name { font-size: var(--fs-h4); }
+  .pp-profile__key { width: 60px; font-size: var(--fs-xs); }
+  .pp-profile__row { padding: var(--sp-3) 0; }
+}

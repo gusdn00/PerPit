@@ -1,0 +1,159 @@
+/* PerPit design tokens
+ * Extracted from Variant shared design cb8e564b (main screen, KR)
+ * Not imported anywhere yet — wire into main.jsx when the redesign starts.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css');
+
+:root {
+  /* ---- Color: surfaces ---- */
+  --c-bg: #FDFBF7;           /* page background — warm off-white */
+  --c-bg-nav: rgba(253, 251, 247, 0.8);  /* sticky nav, use with backdrop-filter: blur(8px) */
+  --c-surface: #FFFFFF;      /* cards, dropzone */
+  --c-surface-sunken: #F7F3EC; /* thumbnail wells, disabled fields */
+
+  /* ---- Color: text ---- */
+  --c-text: #4A3728;         /* body — warm dark brown, not black */
+  --c-text-strong: #2D241E;  /* headings */
+  --c-text-muted: #8C7A6B;   /* subheads, meta, timestamps */
+  --c-text-on-accent: #FFFFFF;
+
+  /* ---- Color: borders ---- */
+  --c-border: #EADED2;       /* hairline, rendered at 0.667px */
+  --c-border-strong: #D7C9BB; /* dropzone dashed, hover */
+
+  /* ---- Color: accent (burnt orange) ---- */
+  --c-accent: #C05621;       /* links, active state, logo mark */
+  --c-accent-hover: #9C4221;
+  --c-accent-bg: #FFF5F0;    /* token pill, subtle fills */
+  --c-accent-border: #F6E0D3;
+
+  /* ---- Color: semantic ----
+   * Difficulty has two levels only: easy → ok, normal → warn. */
+  --c-warn-bg: #FEF3C7;      /* normal */
+  --c-warn-fg: #92400E;
+  --c-ok-bg: #D1FAE5;        /* easy */
+  --c-ok-fg: #065F46;
+  --c-danger-bg: #FFF5F0;    /* destructive actions — reuses accent tint */
+  --c-danger-fg: #9C4221;
+
+  /* ---- Radius ---- */
+  --r-pill: 9999px;          /* buttons, token pill, badges */
+  --r-xl: 24px;              /* dropzone */
+  --r-lg: 16px;              /* cards */
+  --r-md: 12px;              /* inner wells, thumbnails */
+  --r-sm: 8px;
+  --r-xs: 4px;
+
+  /* ---- Typography ---- */
+  /* Noto Sans draws Latin and numerals; Pretendard supplies Hangul.
+   * Order matters — the first family that can draw a glyph wins, so putting
+   * Noto Sans first keeps English and figures on one face. */
+  --font-display: 'Noto Sans', 'Pretendard Variable', sans-serif;  /* EN headings, logo, numerals */
+  --font-body: 'Pretendard Variable', 'Noto Sans', sans-serif;     /* KR-first body and UI */
+  --font-mixed: 'Noto Sans', 'Pretendard Variable', sans-serif;    /* mixed KR/EN lines */
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+
+  --fs-hero: 48px;   --lh-hero: 1.0;   /* 60px in the EN-only variant */
+  --fs-h1: 36px;
+  --fs-h2: 30px;
+  --fs-h3: 24px;
+  --fs-h4: 20px;
+  --fs-lead: 18px;   /* hero subhead, weight 500 */
+  --fs-body: 16px;
+  --fs-sm: 14px;     /* buttons, inline links — weight 700 */
+  --fs-xs: 12px;
+  --fs-badge: 10px;  /* uppercase, weight 700, letter-spacing 0.06em */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Hangul needs looser leading and slightly tighter tracking than Latin.
+   * Apply --lh-kr to any block that is primarily Korean. */
+  --lh-kr: 1.65;
+  --lh-kr-tight: 1.45;   /* headings */
+  --ls-kr: -0.015em;
+  --ls-kr-display: -0.03em;  /* 24px and above */
+
+  /* ---- Spacing (8px base, nav uses 32px gutter) ---- */
+  --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 24px;  --sp-6: 32px;  --sp-7: 48px;  --sp-8: 64px;
+  --gutter: 32px;
+  --content-max: 1100px;
+  /* Breathing room between the sticky top bar and page content.
+   * Applied once on .pp-main so every page shifts together. */
+  --main-top: 15px;
+
+  /* ---- Border width ---- */
+  --bw-hairline: 0.667px;
+  --bw-dashed: 2px;
+
+  /* ---- Mobile ----
+   * Breakpoint is 768px throughout. CSS variables can't be used in media
+   * queries, so the number is written literally — but only in one place per
+   * file, and always as `max-width: 768px`. */
+  --tabbar-h: 56px;
+  --touch-min: 44px;   /* minimum comfortable tap target */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+}
+
+/* Component recipes observed in the source design */
+
+.btn-primary {
+  background: var(--c-text);
+  color: var(--c-text-on-accent);
+  border: none;
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-5);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+.btn-primary:hover { background: var(--c-text-strong); }
+
+.pill-token {
+  background: var(--c-accent-bg);
+  color: var(--c-text);
+  border: var(--bw-hairline) solid var(--c-accent-border);
+  border-radius: var(--r-pill);
+  padding: 6px var(--sp-3);
+  font-size: var(--fs-body);
+}
+
+.card {
+  background: var(--c-surface);
+  border: var(--bw-hairline) solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+
+.dropzone {
+  background: var(--c-surface);
+  border: var(--bw-dashed) dashed var(--c-border-strong);
+  border-radius: var(--r-xl);
+}
+
+.badge {
+  border-radius: var(--r-pill);
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-badge);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.link-accent {
+  color: var(--c-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}

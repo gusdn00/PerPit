@@ -1,0 +1,141 @@
+/* Layout shell — replaces the fixed sidebar + header pair.
+ * Content pages no longer hardcode any left padding. */
+
+.pp-topnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--c-bg-nav);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: var(--bw-hairline) solid var(--c-border);
+}
+
+.pp-topnav__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  height: 56px;
+}
+
+.pp-topnav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-bold);
+  color: var(--c-text-strong);
+  letter-spacing: 0;
+}
+
+.pp-topnav__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--c-accent);
+  color: var(--c-text-on-accent);
+  font-size: 17px;
+}
+
+.pp-topnav__links {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.pp-topnav__link {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-muted);
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.pp-topnav__link:hover { color: var(--c-text); }
+.pp-topnav__link.is-active {
+  color: var(--c-text-strong);
+  font-weight: var(--fw-bold);
+  border-bottom-color: var(--c-accent);
+}
+
+.pp-topnav__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.pp-main { flex: 1 1 auto; padding-top: var(--main-top); }
+
+.pp-footer {
+  border-top: var(--bw-hairline) solid var(--c-border);
+  padding: var(--sp-5) 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+/* Auth pages: no nav chrome, centred card */
+.pp-authlayout {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+}
+
+/* ---------- Bottom tab bar (mobile only) ---------- */
+.pp-tabbar { display: none; }
+
+.pp-tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-min);
+  color: var(--c-text-muted);
+  text-decoration: none;
+}
+.pp-tabbar__item.is-active { color: var(--c-accent); }
+.pp-tabbar__icon { font-size: 21px; display: flex; }
+.pp-tabbar__label { font-size: 10px; font-weight: var(--fw-medium); letter-spacing: -0.01em; }
+
+@media (max-width: 768px) {
+  :root { --gutter: 18px; }
+
+  .pp-topnav__inner { gap: var(--sp-3); height: 52px; }
+  /* Destinations move to the tab bar, so the top bar keeps only identity
+   * and the token balance. */
+  .pp-topnav__links { display: none; }
+  .pp-topnav__right { gap: var(--sp-2); }
+  .pp-hide-mobile { display: none !important; }
+  .pp-topnav__avatar { display: none; }
+
+  .pp-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    height: calc(var(--tabbar-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: var(--c-bg-nav);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: var(--bw-hairline) solid var(--c-border);
+  }
+
+  /* Keep the tab bar from covering the end of the page. Only applies when
+   * the bar actually rendered, since it is absent when signed out. */
+  .pp-tabbar ~ .pp-footer {
+    padding-bottom: calc(var(--sp-5) + var(--tabbar-h) + var(--safe-bottom));
+  }
+
+  .pp-authlayout { padding: var(--sp-5) var(--gutter); align-items: flex-start; padding-top: var(--sp-7); }
+}
