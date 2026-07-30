@@ -2,7 +2,8 @@ progress.md
 
 # 업로드/결과물
 uploads/
-outputs/
+outputs/*
+!outputs/demo/
 sample/
 
 # 도구 아티팩트

@@ -20,7 +20,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 #  1. 백그라운드 작업 (AI 로직 + 보내기)
 # 이 함수는 202 응답(return)이 나간 뒤에 혼자 실행됩니다.
 # ======================================================
-def process_sheet_generation(job_id: str, input_path: Path, title: str, instrument: int, purpose: int, style: int, difficulty: int):
+def process_sheet_generation(job_id: str, input_path: Path, title: str, instrument: int, purpose: int, style: int, difficulty: int, original_name: str = ""):
     try:
         print(f"[{job_id}]  백그라운드 AI 작업 시작...")
 
@@ -32,6 +32,7 @@ def process_sheet_generation(job_id: str, input_path: Path, title: str, instrume
         xml_path_result = run_pipeline(
             {
                 "file": str(input_path),
+                "filename": original_name,   # 원본 업로드 파일명 (곡 판별용)
                 "title": title,
                 "instrument": str(instrument),
                 "purpose": str(purpose),
@@ -93,7 +94,8 @@ async def receive_from_backend(
             instrument,
             purpose,
             style,
-            difficulty
+            difficulty,
+            file.filename or ""   # 원본 파일명(곡 판별용)
         )
 
         # 3) 즉시 응답 (타임아웃 방지)
