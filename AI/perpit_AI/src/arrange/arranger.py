@@ -234,11 +234,17 @@ def _build_guitar_pattern_events(
     # ── 스타일별 2박 셀 패턴을 코드 길이에 타일링 ──
     CELL = 2.0
     if style == "1":
-        # 락: 다운스트로크 + 윗줄 업스트로크 (8분). Easy는 더 성기게.
+        # 락: 다운-업 8분 스트럼. Easy는 성기게.
+        # Normal은 4박 셀로, 마지막 한 박만 16분으로 굴려 마디 끝을 밀어준다 (DU DU DU DUDU).
         if difficulty == "1":
             pattern = [(0.0, "all"), (1.0, "all"), (1.5, "upper")]
         else:
-            pattern = [(0.0, "all"), (0.5, "upper"), (1.0, "all"), (1.5, "upper")]
+            CELL = 4.0
+            pattern = [
+                (0.0, "all"), (0.5, "upper"), (1.0, "all"), (1.5, "upper"),
+                (2.0, "all"), (2.5, "upper"), (3.0, "all"), (3.25, "upper"),
+                (3.5, "all"), (3.75, "upper"),
+            ]
         picker = _sel
     elif style == "3":
         # 오리지널: Easy=2박당 한 번, Normal=매 박 풀 스트럼
@@ -255,13 +261,13 @@ def _build_guitar_pattern_events(
             pattern = [(0.0, 0.0), (0.5, 0.5), (1.0, 1.0), (1.5, 0.5)]
         picker = _arp
 
-    # 셀 시작점들을 코드 구간에 타일링
-    cell_start = start_beat
+    # 셀을 절대 마디 격자에 정렬해 타일링 (패턴이 코드 시작이 아니라 마디에 맞음 → 마지막 박 굴림이 마디 끝에 옴)
+    cell_start = int(start_beat // CELL) * CELL
     while cell_start < end_beat - 1e-6:
         offsets = [off for off, _ in pattern]
         for j, (off, arg) in enumerate(pattern):
             beat = cell_start + off
-            if beat >= end_beat - 1e-6:
+            if beat < start_beat - 1e-6 or beat >= end_beat - 1e-6:
                 continue
             # 다음 스텝(또는 셀 끝)까지를 길이로
             nxt = offsets[j + 1] if j + 1 < len(offsets) else CELL
@@ -272,6 +278,8 @@ def _build_guitar_pattern_events(
                 "beat": round(beat, 4),
                 "duration": round(dur, 4),
                 "tab_notes": picker(arg),
+                # 락의 업스트로크(윗줄)는 뮤트(데드노트). Easy·Normal 둘 다 적용됨.
+                "muted": (style == "1" and arg == "upper"),
             })
         cell_start = round(cell_start + CELL, 4)
 
