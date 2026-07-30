@@ -7,9 +7,12 @@ run_demo.py - 시연용 파이프라인 (하드코딩)
 지원 곡(3): 그녀는 예뻤다 / 외톨이야 / blueming  (기타 악보 36개, outputs/demo/sheets/)
 
 옵션 코드:
-  purpose    "1"=반주, "2"=연주
-  style      "1"=락,   "2"=발라드, "3"=오리지널
-  difficulty "1"=Easy, "2"=Normal
+  instrument "1"=피아노, "2"=기타
+  purpose    "1"=반주,   "2"=연주
+  style      "1"=락,     "2"=발라드, "3"=오리지널
+  difficulty "1"=Easy,   "2"=Normal
+
+악보 파일명 규칙: {곡}_{악기}_{용도}_{스타일}_{난이도}.musicxml
 """
 
 from pathlib import Path
@@ -24,12 +27,13 @@ _SONG_KEYS = {
     "외톨이야": "외톨이야",
     "blueming": "blueming",
 }
+_INSTRUMENT = {"1": "피아노", "2": "기타"}
 _PURPOSE = {"1": "반주", "2": "연주"}
 _STYLE = {"1": "락", "2": "발라드", "3": "오리지널"}
 _DIFF = {"1": "Easy", "2": "Normal"}
 
 # 매칭 실패 시 최종 폴백(데모가 절대 안 죽게)
-_FALLBACK = "그녀는예뻤다_연주_오리지널_Normal.musicxml"
+_FALLBACK = "그녀는예뻤다_기타_연주_오리지널_Normal.musicxml"
 
 
 def _norm(s) -> str:
@@ -50,6 +54,7 @@ def _detect_song(*candidates) -> str | None:
 
 
 def run_pipeline(args: dict, out_dir: Path) -> str:
+    instrument = str(args.get("instrument", "2"))
     purpose = str(args.get("purpose", "2"))
     style = str(args.get("style", "3"))
     difficulty = str(args.get("difficulty", "2"))
@@ -62,7 +67,11 @@ def run_pipeline(args: dict, out_dir: Path) -> str:
 
     src = None
     if song:
-        name = f"{song}_{_PURPOSE.get(purpose,'연주')}_{_STYLE.get(style,'오리지널')}_{_DIFF.get(difficulty,'Normal')}.musicxml"
+        name = (
+            f"{song}_{_INSTRUMENT.get(instrument,'기타')}"
+            f"_{_PURPOSE.get(purpose,'연주')}_{_STYLE.get(style,'오리지널')}"
+            f"_{_DIFF.get(difficulty,'Normal')}.musicxml"
+        )
         cand = _SHEET_DIR / name
         if cand.exists():
             src = cand
