@@ -2,6 +2,12 @@ from pathlib import Path
 import numpy as np
 import librosa
 
+# madmom 0.16.1은 numpy가 1.24에서 제거한 별칭(np.int 등)을 쓴다.
+# 코드 인식(CNN+CRF)은 무관하지만 비트 트래커(HMM)가 이걸 건드려 크래시하므로 복원한다.
+for _alias, _builtin in (("int", int), ("float", float), ("bool", bool), ("complex", complex)):
+    if not hasattr(np, _alias):
+        setattr(np, _alias, _builtin)
+
 
 def extract_chords(wav_path: Path) -> tuple:
     """
@@ -32,64 +38,75 @@ def extract_chords(wav_path: Path) -> tuple:
 
 
 def _extract_with_madmom(wav_path: Path) -> tuple:
-    """madmom CNN 코드 인식 + librosa BPM/beat 추적 후 마디 단위로 스냅."""
+    """madmom CNN 코드 인식 + madmom 비트 추적.
+    노래를 2박 슬롯으로 나누고 슬롯마다 지배 코드를 뽑는다. 슬롯 위상은 코드 변화에 맞춰 자동 정렬.
+    """
     import madmom
     from madmom.features.chords import CNNChordFeatureProcessor, CRFChordRecognitionProcessor
+    from madmom.features.beats import RNNBeatProcessor, DBNBeatTrackingProcessor
     from madmom.processors import SequentialProcessor
 
-    # 1. madmom 코드 인식 (초 단위 타임스탬프 + 코드명)
-    proc = SequentialProcessor([
+    wav = str(wav_path)
+
+    # 1. madmom 코드 인식 → 정규화 + 무효 제거
+    raw_out = SequentialProcessor([
         CNNChordFeatureProcessor(),
         CRFChordRecognitionProcessor(),
-    ])
-    raw = proc(str(wav_path))  # [(start, end, chord_label), ...]
+    ])(wav)
+    raw = []
+    for seg in raw_out:
+        label = _normalize_chord_label(str(seg[2]))
+        if label is not None:
+            raw.append((float(seg[0]), float(seg[1]), label))
+    if not raw:
+        return [], 120.0
 
-    # 2. BPM + beat 추적 (librosa)
-    y, sr = librosa.load(str(wav_path), sr=None, mono=True)
-    tempo_arr, beat_frames = librosa.beat.beat_track(y=y, sr=sr)
-    tempo = float(np.atleast_1d(tempo_arr)[0])
-    beat_times = librosa.frames_to_time(beat_frames, sr=sr)
+    # 2. 비트 추적 (madmom). librosa보다 위상이 정확해 인트로도 잘 잡는다.
+    beats = DBNBeatTrackingProcessor(fps=100)(RNNBeatProcessor()(wav))
+    if len(beats) < 3:
+        # 비트를 못 잡으면 원본 세그먼트를 그대로 반환
+        return _raw_madmom_to_chords(raw_out, raw[-1][1]), 120.0
+    tempo = 60.0 / float(np.median(np.diff(beats)))
 
-    if len(beat_times) == 0:
-        return _raw_madmom_to_chords(raw, len(y) / sr), tempo
+    # 3. 2박 슬롯 위상 자동 선택
+    #    2박 격자는 짝수 박에서 시작(phase 0)하거나 홀수 박에서 시작(phase 1)할 수 있다.
+    #    코드 변화(온셋)가 슬롯 경계에 가장 잘 붙는 위상을 고르면 마디에 정렬된다.
+    onsets = [s for s, _, _ in raw]
 
-    # 3. 마디 경계 계산 (4비트 단위)
-    BEATS_PER_MEASURE = 4
-    measure_times = beat_times[::BEATS_PER_MEASURE]
-    duration = len(y) / sr
-    measure_boundaries = np.append(measure_times, duration)
+    def _slot_bounds(phase):
+        return np.append(beats[phase::2], beats[-1])
 
-    # 4. 각 마디에서 가장 많이 등장한 코드 선택
+    def _align_cost(phase):
+        sb = _slot_bounds(phase)
+        return sum(min(abs(o - b) for b in sb) for o in onsets)
+
+    phase = 0 if _align_cost(0) <= _align_cost(1) else 1
+    slot_bounds = _slot_bounds(phase)
+
+    # 4. 각 2박 슬롯의 지배 코드 → 연속 동일 병합 (같은 코드 2슬롯 = 4박)
+    BEATS_PER_SLOT = 2
     result_chords = []
-    for i in range(len(measure_boundaries) - 1):
-        m_start = measure_boundaries[i]
-        m_end = measure_boundaries[i + 1]
+    for i in range(len(slot_bounds) - 1):
+        a, b = float(slot_bounds[i]), float(slot_bounds[i + 1])
 
-        # 이 마디와 겹치는 madmom 코드 세그먼트 수집
         scores: dict[str, float] = {}
-        for seg in raw:
-            seg_start, seg_end, label = float(seg[0]), float(seg[1]), str(seg[2])
-            label = _normalize_chord_label(label)
-            if label is None:
-                continue
-            overlap = min(seg_end, m_end) - max(seg_start, m_start)
+        for s, e, label in raw:
+            overlap = min(e, b) - max(s, a)
             if overlap > 0:
                 scores[label] = scores.get(label, 0.0) + overlap
-
         if not scores:
             continue
 
         best_label = max(scores, key=lambda k: scores[k])
         chord_info = {
             "chord": best_label,
-            "start": round(float(m_start), 2),
-            "end": round(float(m_end), 2),
-            "start_beat": float(i * BEATS_PER_MEASURE),
-            "end_beat": float((i + 1) * BEATS_PER_MEASURE),
+            "start": round(a, 2),
+            "end": round(b, 2),
+            "start_beat": float(i * BEATS_PER_SLOT),
+            "end_beat": float((i + 1) * BEATS_PER_SLOT),
         }
 
-        # 연속 동일 코드 병합
-        if result_chords and result_chords[-1]["chord"] == chord_info["chord"]:
+        if result_chords and result_chords[-1]["chord"] == best_label:
             result_chords[-1]["end"] = chord_info["end"]
             result_chords[-1]["end_beat"] = chord_info["end_beat"]
         else:

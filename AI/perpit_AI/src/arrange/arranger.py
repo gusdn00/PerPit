@@ -161,13 +161,17 @@ def _get_guitar_tab_notes(chord_name: str, difficulty: str) -> list[dict]:
     """
     코드명에 해당하는 기타 TAB 음 목록 반환.
     - Normal(2): shape 전체 사용 (근음 포함 모든 음)
-    - Easy(1): 낮은 줄 3개만 사용 (근음 포함)
+    - Easy(1): 높은 줄 4개만 사용
+
+    주의: 코드의 3음(장/단조를 가르는 음)은 항상 높은 줄에 있다. 낮은 줄 3개만 잡으면
+    3음이 빠져 12개 중 10개 코드에서 major==minor로 붕괴한다(Am이 A랑 같은 소리).
+    높은 줄부터 잡으면 근·3·5음이 모두 살아 장/단조가 구분되고, 얇은 줄이라 초보가 치기도 쉽다.
     """
     shape = _GUITAR_TAB_SHAPES.get(chord_name, _GUITAR_TAB_SHAPES["C"])
     tab_notes = _shape_to_tab_notes(shape)
 
-    if difficulty == "1" and len(tab_notes) > 3:
-        tab_notes = tab_notes[:3]  # 낮은 줄(근음 쪽)부터 3개
+    if difficulty == "1" and len(tab_notes) > 4:
+        tab_notes = tab_notes[-4:]  # 높은 줄 4개 (3음 보존)
 
     return tab_notes
 
@@ -194,39 +198,82 @@ def _build_guitar_pattern_events(
     grid: float,
 ) -> list[dict]:
     """
-    기타 반주를 스트로크 중심 이벤트로 변환한다.
+    코드 하나를 스타일별 리듬 패턴 이벤트로 변환한다.
+
+    스타일(그루브):
+      발라드(2):  아르페지오 — 한 번에 한 줄씩 낮은음→높은음 순환
+      락(1):      반복 다운스트로크 — 매 스텝 전체 코드
+      오리지널(3): 코드당 한 번 풀 스트럼 후 끝까지 지속 (원곡 코드 사운드)
+
+    난이도(촘촘함): Easy(1)=4분음표(1박 간격), Normal(2)=8분음표(0.5박 간격)
+
+    각 이벤트: {"beat", "duration", "tab_notes"}. tab_notes가 여러 개면 동시 타현(코드),
+    하나면 단음(아르페지오).
     """
     events = []
     if not tab_notes or end_beat <= start_beat:
         return events
 
+    # 낮은 줄(6번)→높은 줄(1번) = 낮은음→높은음
     low_to_high = sorted(tab_notes, key=lambda x: x["string"], reverse=True)
+    n = len(low_to_high)
 
-    if style == "2":
-        step = 2.0
-    elif style == "1":
-        step = 1.0
+    def _sel(selector):
+        """스트럼용 줄 묶음 선택."""
+        if selector == "all":
+            return low_to_high
+        if selector == "upper":                    # 윗줄(높은음) 절반 — 업스트로크
+            return low_to_high[max(1, n // 2):]
+        if selector == "bass":                     # 최저음 한 줄
+            return [low_to_high[0]]
+        return low_to_high
+
+    def _arp(height):                              # 아르페지오용 단음 (0.0=최저 ~ 1.0=최고)
+        return [low_to_high[round(height * (n - 1))]]
+
+    # ── 스타일별 2박 셀 패턴을 코드 길이에 타일링 ──
+    CELL = 2.0
+    if style == "1":
+        # 락: 다운스트로크 + 윗줄 업스트로크 (8분). Easy는 더 성기게.
+        if difficulty == "1":
+            pattern = [(0.0, "all"), (1.0, "all"), (1.5, "upper")]
+        else:
+            pattern = [(0.0, "all"), (0.5, "upper"), (1.0, "all"), (1.5, "upper")]
+        picker = _sel
+    elif style == "3":
+        # 오리지널: Easy=2박당 한 번, Normal=매 박 풀 스트럼
+        if difficulty == "1":
+            pattern = [(0.0, "all")]
+        else:
+            pattern = [(0.0, "all"), (1.0, "all")]
+        picker = _sel
     else:
-        step = 1.0
+        # 발라드: 성긴 아르페지오. 최저음으로 시작해 위로 펼침. 오디오에선 길게 울린다.
+        if difficulty == "1":
+            pattern = [(0.0, 0.0), (1.0, 1.0)]
+        else:
+            pattern = [(0.0, 0.0), (0.5, 0.5), (1.0, 1.0), (1.5, 0.5)]
+        picker = _arp
 
-    start_beat = _quantize(start_beat, step)
-    end_beat = _quantize(end_beat, step)
-    if end_beat <= start_beat:
-        end_beat = start_beat + step
-
-    beat = start_beat
-
-    while beat < end_beat:
-        dur = min(step, end_beat - beat)
-        if dur <= 0:
-            break
-
-        events.append({
-            "beat": beat,
-            "duration": dur,
-            "tab_notes": low_to_high,
-        })
-        beat = round(beat + step, 4)
+    # 셀 시작점들을 코드 구간에 타일링
+    cell_start = start_beat
+    while cell_start < end_beat - 1e-6:
+        offsets = [off for off, _ in pattern]
+        for j, (off, arg) in enumerate(pattern):
+            beat = cell_start + off
+            if beat >= end_beat - 1e-6:
+                continue
+            # 다음 스텝(또는 셀 끝)까지를 길이로
+            nxt = offsets[j + 1] if j + 1 < len(offsets) else CELL
+            dur = min(nxt - off, end_beat - beat)
+            if dur <= 0:
+                continue
+            events.append({
+                "beat": round(beat, 4),
+                "duration": round(dur, 4),
+                "tab_notes": picker(arg),
+            })
+        cell_start = round(cell_start + CELL, 4)
 
     return events
 
