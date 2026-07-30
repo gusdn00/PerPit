@@ -118,6 +118,13 @@ def run_pipeline(args: dict, out_dir: Path) -> str:
     ctx.tempo = _derive_tempo_from_chords(ctx.chords, ctx.tempo)
     print(f"   BPM={ctx.tempo:.1f}  코드 수={len(ctx.chords)}")
 
+    # 발라드 스타일(2): 느린 발라드 편곡을 위해 빠르기를 낮춘다.
+    # 코드/박 구조(start_beat 등)는 그대로 두고 악보의 메트로놈 표시만 느려진다 → 연주 속도만 느려짐.
+    BALLAD_TEMPO_SCALE = 0.75
+    if ctx.style == "2":
+        ctx.tempo *= BALLAD_TEMPO_SCALE
+        print(f"   발라드 → 빠르기 {ctx.tempo:.1f}로 낮춤")
+
     # ── Step 4: 편곡 (arranger → music21 Score) ───────────────────────────────
     print("\n[Step 4] 편곡")
     # 기타(instrument=2) or 반주용(purpose=1): 멜로디 MIDI 불필요

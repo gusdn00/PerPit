@@ -3,6 +3,10 @@ progress.md
 # 업로드/결과물
 uploads/
 outputs/
+sample/
+
+# 도구 아티팩트
+.omc/
 
 # Python
 __pycache__/
